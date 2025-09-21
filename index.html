@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo de Cirurgia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .explanation {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out;
+        }
+        .explanation.show {
+            max-height: 500px; /* Adjust as needed */
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto">
+        <div class="bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8">
+            
+            <!-- Header -->
+            <div id="quiz-header" class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <h1 class="text-xl md:text-2xl font-bold text-cyan-400">Quiz de Prática Cirúrgica</h1>
+                    <div id="question-counter" class="text-sm font-semibold bg-gray-700 text-cyan-300 px-3 py-1 rounded-full"></div>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-cyan-500 h-2.5 rounded-full transition-all duration-500 ease-in-out" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div id="question-area">
+                <h2 id="question-text" class="text-lg md:text-xl font-semibold mb-6 min-h-[80px]"></h2>
+                <div id="options-container" class="space-y-4">
+                    <!-- Options will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="hidden text-center">
+                <h2 class="text-3xl font-bold text-cyan-400 mb-4">Quiz Finalizado!</h2>
+                <p class="text-xl mb-2">Sua pontuação final é:</p>
+                <p id="score-text" class="text-5xl font-extrabold text-white mb-8"></p>
+                <button onclick="restartQuiz()" class="bg-cyan-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-cyan-700 transition-colors duration-300 shadow-lg">
+                    Reiniciar Quiz
+                </button>
+            </div>
+
+            <!-- Navigation -->
+            <div class="mt-8 text-right">
+                <button id="next-btn" class="bg-gray-700 text-cyan-300 font-bold py-2 px-6 rounded-lg hover:bg-gray-600 transition-colors duration-300 hidden">
+                    Próxima &rarr;
+                </button>
+            </div>
+        </div>
+        <footer class="text-center mt-6 text-xs text-gray-500">
+            <p>Desenvolvido para fins educacionais com base no material de IPC.</p>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            // Bloco 1
+            {
+                question: "Durante um procedimento de alta complexidade, um paciente apresenta instabilidade hemodinâmica ao final da cirurgia. A equipe decide que a recuperação imediata deve ocorrer em um ambiente com maior suporte vital, que funcionalmente é considerado uma extensão da Sala de Recuperação Pós-Anestésica (SRPA). Qual é este local?",
+                options: [
+                    "A própria sala de operação, com equipamentos de suporte avançado.",
+                    "A Central de Material e Esterilização (CME), devido à proximidade com recursos estéreis.",
+                    "A Unidade de Terapia Intensiva (UTI).",
+                    "A sala de conforto da equipe, adaptada para cuidados intensivos emergenciais."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Embora a sala de operação tenha suporte avançado, ela não é o local designado para a recuperação prolongada de pacientes instáveis. Sua função principal é o ato cirúrgico, e ela precisa ser preparada para o próximo procedimento.",
+                    "Incorreto. A CME é responsável pela esterilização de materiais e não possui estrutura para o cuidado direto de pacientes, muito menos de pacientes críticos.",
+                    "Correto. O material de estudo afirma textualmente que 'Em caso de operações de alta complexidade, a recuperação pode ser feita na UTI (uma extensão da SRPA)'. A UTI oferece o monitoramento contínuo e o suporte avançado necessários para pacientes instáveis.",
+                    "Incorreto. A sala de conforto é para descanso da equipe e não possui qualquer equipamento ou estrutura para o atendimento de pacientes, sendo totalmente inadequada."
+                ]
+            },
+            {
+                question: "Um hospital está planejando a construção de um novo centro cirúrgico. Para garantir o controle microbiológico e o fluxo adequado de pessoal e material, a equipe de arquitetura hospitalar precisa classificar corretamente as áreas. Qual das seguintes associações descreve corretamente a classificação de uma área e seu respectivo ambiente?",
+                options: [
+                    "Área Restrita: Vestiários e corredores de entrada.",
+                    "Área Semi-restrita: Sala de operação e lavabos.",
+                    "Área Não Restrita: Copa e sala de estar da equipe.",
+                    "Área Restrita: Lavabos e corredores internos do bloco."
+                ],
+                answer: 3,
+                explanations: [
+                    "Incorreto. Vestiários e corredores de entrada são áreas de circulação livre, classificadas como Não Restritas.",
+                    "Incorreto. A sala de operação e os lavabos são os ambientes de máximo controle de contaminação, sendo classificados como Áreas Restritas. A copa e a sala de estar são semi-restritas.",
+                    "Incorreto. A copa e a sala de estar da equipe são áreas de acesso limitado ao pessoal do centro cirúrgico, mas onde não se exige paramentação completa, sendo classificadas como Semi-restritas.",
+                    "Correto. Conforme o material, as Áreas Restritas incluem os corredores internos, os lavabos e a sala de operação. Esta alternativa descreve corretamente parte dessa classificação."
+                ]
+            },
+            {
+                question: "Um estudante de medicina observa a estrutura de uma sala de operação e nota diversas instalações fixas. De acordo com o material de estudo, qual dos seguintes itens é classificado como um equipamento MÓVEL em uma sala cirúrgica?",
+                options: [
+                    "Negatoscópio.",
+                    "Foco central.",
+                    "Bisturi elétrico.",
+                    "Sistemas de canalização de ar e gases."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. O negatoscópio (usado para visualizar radiografias) é geralmente fixado na parede, sendo classificado como equipamento fixo.",
+                    "Incorreto. O foco central é a principal fonte de iluminação do campo cirúrgico e é fixado no teto da sala, sendo um equipamento fixo.",
+                    "Correto. O bisturi elétrico, assim como a mesa cirúrgica, o aspirador e as mesas auxiliares, é um equipamento móvel que pode ser posicionado conforme a necessidade do procedimento.",
+                    "Incorreto. Os sistemas de canalização de ar e gases fazem parte da infraestrutura da sala, embutidos nas paredes ou teto, e são, portanto, fixos."
+                ]
+            },
+            {
+                question: "A Central de Material e Esterilização (CME) de um grande hospital universitário processa todos os materiais e instrumentais de todas as unidades do hospital em um único local, otimizando o controle de qualidade e a logística. Como esse tipo de CME é classificado?",
+                options: [
+                    "Descentralizada.",
+                    "Semicentralizada.",
+                    "Centralizada.",
+                    "Integrada."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Uma CME descentralizada é aquela em que cada unidade hospitalar é responsável por processar seus próprios materiais.",
+                    "Incorreto. Em uma CME semi-centralizada, cada unidade prepara seus materiais, mas os encaminha para um único local apenas para a etapa de esterilização.",
+                    "Correto. O modelo descrito, onde todos os materiais do hospital são processados (limpeza, preparo, esterilização e distribuição) em um mesmo local, define uma CME Centralizada.",
+                    "Incorreto. 'Integrada' não é uma classificação padrão para CME apresentada no material de estudo."
+                ]
+            },
+            {
+                question: "A composição da equipe cirúrgica é fundamental para o sucesso do procedimento. Considerando a disposição padrão na sala de cirurgia para um procedimento em que o acesso anatômico principal é em topografia infracólica, qual é a posição mais provável do cirurgião principal?",
+                options: [
+                    "À direita do paciente.",
+                    "À esquerda do paciente.",
+                    "Aos pés do paciente, para uma visão ampla do campo.",
+                    "Na cabeceira do paciente, próximo ao anestesista."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. A posição à direita do paciente é classicamente recomendada para cirurgias em topografia supracólica (ex: fígado, estômago).",
+                    "Correto. O texto especifica que para cirurgias em topografia infracólica (ex: cólon sigmoide, ginecologia), o cirurgião principal se posiciona à esquerda do paciente para um acesso mais ergonômico e anatômico.",
+                    "Incorreto. A posição aos pés do paciente é incomum e limitaria o acesso a muitas estruturas abdominais.",
+                    "Incorreto. A cabeceira do paciente é o domínio do anestesista. O cirurgião se posiciona lateralmente ao paciente."
+                ]
+            },
+            // Bloco 2
+            {
+                question: "Um paciente será submetido a um procedimento para fixação cirúrgica de um rim deslocado (ptose renal). Utilizando os prefixos e sufixos cirúrgicos apresentados, qual termo técnico designa corretamente este procedimento?",
+                options: [
+                    "Nefrectomia.",
+                    "Nefropexia.",
+                    "Cistopexia.",
+                    "Colporrafia."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. O sufixo '-ectomia' significa remoção cirúrgica. Nefrectomia é a remoção do rim.",
+                    "Correto. 'Nefro' refere-se ao rim e o sufixo '-pexia' significa fixação cirúrgica. Portanto, Nefropexia é a fixação de um rim deslocado.",
+                    "Incorreto. 'Cisto' refere-se à bexiga. Cistopexia é a fixação cirúrgica da bexiga.",
+                    "Incorreto. 'Colpo' refere-se à vagina e '-rrafia' significa sutura. Colporrafia é a sutura da parede vaginal."
+                ]
+            },
+            {
+                question: "Durante a paramentação cirúrgica, a secagem das mãos é um passo crítico para evitar a contaminação. Qual das seguintes ações constitui um erro no procedimento de secagem das mãos?",
+                options: [
+                    "Utilizar uma compressa com dupla dobra para iniciar o processo.",
+                    "Manter as mãos sempre na altura do tronco, acima da cintura.",
+                    "Usar a mesma face da compressa para secar o antebraço após ter secado a mão.",
+                    "Desdobrar a compressa para utilizar uma área limpa e seca para o antebraço."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Esta é a técnica correta. A compressa vem dobrada para proteger as superfícies estéreis.",
+                    "Incorreto. Esta é a postura correta para evitar contaminação acidental. Manter as mãos elevadas e à frente do corpo é fundamental.",
+                    "Correto. O material enfatiza que a 'compressa nunca passa duas vezes pelo mesmo local'. Ao usar a mesma face que tocou a mão (considerada a extremidade) para secar o antebraço, há quebra da técnica asséptica.",
+                    "Incorreto. Esta é a técnica correta. Ao desdobrar a compressa, expõe-se uma nova superfície estéril para continuar a secagem do membro em direção ao cotovelo."
+                ]
+            },
+            {
+                question: "Um residente de cirurgia, ao calçar as luvas estéreis, acidentalmente toca com a ponta do dedo da mão dominante (já enluvada) na face interna da dobra de segurança da luva da mão não dominante. Qual é a implicação deste toque?",
+                options: [
+                    "Nenhuma, pois a face interna da dobra é considerada estéril.",
+                    "O procedimento não está contaminado, pois a face interna da luva é estéril.",
+                    "A técnica foi comprometida, pois a face interna da luva é considerada contaminada.",
+                    "A luva inteira deve ser trocada, pois o talco interno neutraliza a esterilidade."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Esta afirmação está errada. A face interna da luva entrará em contato com a pele do profissional, que não é estéril. Portanto, a face interna é considerada contaminada.",
+                    "Incorreto. O raciocínio da alternativa está errado. A face interna da luva não é estéril.",
+                    "Correto. O texto afirma que a 'Face interna da luva é sempre contaminada'. Ao tocar essa área com a luva já estéril, ocorre a contaminação da luva da mão dominante, exigindo a troca.",
+                    "Incorreto. O talco não neutraliza a esterilidade. A contaminação ocorre pelo toque em uma superfície não estéril (a face interna da outra luva)."
+                ]
+            },
+            {
+                question: "A equipe de enfermagem está preparando a sala para um procedimento e precisa diferenciar os conceitos de controle microbiano. Qual das seguintes definições melhor descreve a ASSEPSIA?",
+                options: [
+                    "É a destruição de germes em tecidos vivos, como a pele, utilizando substâncias químicas.",
+                    "É o processo que visa eliminar a maioria dos microrganismos de ambientes inanimados.",
+                    "É o conjunto de manobras para manter o ambiente, o campo operatório e o paciente livres de germes.",
+                    "É a diminuição do número de microrganismos da pele através de soluções antissépticas com detergentes."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Esta é a definição de ANTISSEPSIA, que se aplica a tecidos vivos.",
+                    "Incorreto. Esta é a definição de DESINFECÇÃO, que se aplica a objetos e superfícies inanimadas e não elimina necessariamente todas as formas de vida, como esporos.",
+                    "Correto. ASSEPSIA é um conceito amplo que engloba todas as medidas para impedir a introdução de microrganismos em um local estéril, incluindo a esterilização de materiais, a paramentação e a técnica cirúrgica.",
+                    "Incorreto. Esta é a definição de DEGERMAÇÃO, que é essencialmente uma 'lavagem' com um agente antisséptico."
+                ]
+            },
+            {
+                question: "Ignaz Semmelweis é uma figura histórica crucial no controle de infecções. Sua principal contribuição foi a observação de que a mortalidade materna era drasticamente maior em partos realizados por médicos que vinham de autópsias. Qual foi a medida instituída por ele que levou a uma queda de 12,2% para 1,2% na taxa de mortalidade?",
+                options: [
+                    "A introdução do uso de luvas cirúrgicas de borracha.",
+                    "A esterilização a vapor de todos os instrumentos cirúrgicos em uma autoclave.",
+                    "A instalação de fogueiras nos hospitais para purificar o ar.",
+                    "A instituição da lavagem de mãos com solução antisséptica para os médicos."
+                ],
+                answer: 3,
+                explanations: [
+                    "Incorreto. O uso de luvas cirúrgicas foi popularizado por William Stewart Halsted em 1889, décadas após a descoberta de Semmelweis.",
+                    "Incorreto. O esterilizador a vapor (Autoclave) foi desenvolvido por Charles Chamberland em 1880, também posterior a Semmelweis.",
+                    "Incorreto. A ideia de usar fogo para purificação é mais antiga, atribuída a Hipócrates durante a peste em Atenas, e não foi a medida de Semmelweis.",
+                    "Correto. Conforme relatado no texto, Semmelweis instituiu a lavagem de mãos com solução antisséptica (clorada) para médicos que transitavam entre a sala de autópsia e a enfermaria obstétrica, o que provou a transmissão de 'partículas cadavéricas' e levou à drástica redução da febre puerperal."
+                ]
+            },
+            // Bloco 3
+            {
+                question: "Um endoscópio, que não pode ser submetido a altas temperaturas, precisa passar por um processo que elimine bactérias, fungos e alguns esporos, mas que pode não eliminar todos os esporos bacterianos e vírus lentos. Qual nível de desinfecção é o mais apropriado e qual agente químico pode ser utilizado para este fim?",
+                options: [
+                    "Baixo Nível, utilizando quaternário de amônia.",
+                    "Médio Nível, utilizando álcool etílico a 70%.",
+                    "Alto Nível, utilizando glutaraldeído.",
+                    "Esterilização, utilizando Autoclave a 121°C."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Desinfecção de baixo nível não elimina o bacilo da tuberculose e não é suficiente para artigos que entram em contato com mucosas, como um endoscópio.",
+                    "Incorreto. Desinfecção de médio nível, embora mais potente, não elimina esporos e não é o padrão recomendado para endoscópios.",
+                    "Correto. A descrição corresponde exatamente à desinfecção de alto nível. O glutaraldeído é um agente químico listado para este fim, sendo indicado para artigos termossensíveis como endoscópios.",
+                    "Incorreto. Esterilização por autoclave (calor úmido) danificaria o endoscópio. Além disso, a esterilização eliminaria TODAS as formas de vida, incluindo todos os esporos, o que contradiz a descrição."
+                ]
+            },
+            {
+                question: "A eficácia da desinfecção de uma superfície pode ser comprometida por diversos fatores. Qual das alternativas abaixo NÃO é considerada um fator que interfere diretamente na eficácia do processo de desinfecção?",
+                options: [
+                    "Tempo de exposição ao agente germicida insuficiente.",
+                    "Limpeza prévia mal executada, com presença de matéria orgânica.",
+                    "O tipo de flora microbiana presente na pele do profissional de saúde.",
+                    "Temperatura e pH inadequados durante o processo."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. O tempo de contato é um parâmetro crítico. Se for menor que o recomendado, o agente pode não ter tempo suficiente para agir e destruir os microrganismos.",
+                    "Incorreto. A matéria orgânica (sangue, secreções) pode inativar o agente desinfetante ou servir como uma barreira física, protegendo os microrganismos. Por isso, a limpeza prévia é fundamental.",
+                    "Correto. A flora da pele do profissional é uma fonte potencial de contaminação (via extrínseca), mas não é um fator que interfere na reação química ou física do desinfetante com a superfície a ser tratada. Os outros itens afetam diretamente o processo.",
+                    "Incorreto. A atividade de muitos germicidas é dependente da temperatura e do pH. Variações nesses parâmetros podem reduzir drasticamente a eficácia do produto."
+                ]
+            },
+            {
+                question: "A esterilização é um conceito absoluto que visa a destruição de todas as formas de vida microbiana. Qual método de esterilização utiliza a oxidação do citoplasma celular como mecanismo de ação e requer um tempo de 2 horas a uma temperatura de 160°C?",
+                options: [
+                    "Calor Úmido (Autoclave).",
+                    "Radiação Ionizante (Raios Gama).",
+                    "Agentes Químicos (Óxido de Etileno).",
+                    "Calor Seco (Estufa)."
+                ],
+                answer: 3,
+                explanations: [
+                    "Incorreto. A autoclave (calor úmido) age pela desnaturação e coagulação de proteínas, sendo mais rápida e eficaz em temperaturas mais baixas (ex: 121°C).",
+                    "Incorreto. A radiação ionizante age danificando o DNA microbiano.",
+                    "Incorreto. O óxido de etileno é um gás que age por alquilação, um processo químico que interfere no metabolismo e reprodução celular.",
+                    "Correto. O texto descreve o calor seco (Estufa) como o método cuja ação letal ocorre pela oxidação do citoplasma celular e lista os parâmetros de 160°C por 2 horas."
+                ]
+            },
+            {
+                question: "Para validar a eficácia dos ciclos de esterilização por autoclave, um hospital realiza monitoramentos periódicos. Qual é a frequência mínima recomendada para o uso de indicadores biológicos, como o *Bacillus stearothermophilus*, e para indicadores químicos, respectivamente?",
+                options: [
+                    "Semanalmente para biológico e em cada ciclo para químico.",
+                    "Diariamente para biológico e semanalmente para químico.",
+                    "No mínimo semanalmente para biológico e diariamente para químico.",
+                    "Mensalmente para biológico e em cada ciclo para químico."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Embora o indicador químico seja usado em cada pacote (e, portanto, em cada ciclo), a frequência do biológico não é diária. A pergunta pede as frequências de monitoramento do PROCESSO.",
+                    "Incorreto. As frequências estão invertidas. O monitoramento biológico é menos frequente que o químico.",
+                    "Correto. O material de estudo especifica que o monitoramento com indicador biológico deve ser feito no mínimo semanalmente, enquanto o monitoramento com indicador químico (para validação do equipamento/processo) deve ser feito diariamente.",
+                    "Incorreto. As frequências recomendadas são maiores para garantir a segurança contínua do processo de esterilização."
+                ]
+            },
+            {
+                question: "A contaminação do sítio cirúrgico pode ocorrer por diferentes vias. Um paciente desenvolve uma infecção na ferida operatória e a cultura identifica *Staphylococcus* da flora residente da própria pele do paciente, que foi carreada para dentro da incisão. Como essa via de contaminação é classificada?",
+                options: [
+                    "Extrínseca por via direta.",
+                    "Extrínseca por via indireta.",
+                    "Intrínseca.",
+                    "Ambiental por aerossóis."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. A via extrínseca direta envolve contato direto com uma fonte externa, como um portador (ex: profissional de saúde).",
+                    "Incorreto. A via extrínseca indireta envolve um veículo intermediário (ar, poeira, utensílios) a partir de uma fonte externa.",
+                    "Correto. A via de contaminação intrínseca é aquela que se origina do próprio paciente, seja de um foco infeccioso à distância (abcesso, pneumonia) ou da sua própria flora microbiana (pele, intestino).",
+                    "Incorreto. A contaminação por aerossóis do ambiente seria uma forma de via extrínseca indireta."
+                ]
+            },
+            // Bloco 4
+            {
+                question: "Durante a diérese para uma incisão abdominal, o cirurgião precisa de um instrumento com ponta em formato de 'gancho', útil para áreas de difícil acesso como a orofaringe. Qual lâmina de bisturi seria a mais adequada para essa finalidade específica?",
+                options: [
+                    "Lâmina nº 10.",
+                    "Lâmina nº 11.",
+                    "Lâmina nº 12.",
+                    "Lâmina nº 15."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. A lâmina nº 10 é a clássica para grandes incisões em pele, com uma borda curva e longa.",
+                    "Incorreto. A lâmina nº 11 tem uma ponta afiada e reta, ideal para punções e drenagens.",
+                    "Correto. O texto descreve a lâmina nº 12 como tendo formato de 'gancho', sendo útil em locais como orofaringe ou ureter.",
+                    "Incorreto. A lâmina nº 15 é uma versão menor da nº 10, usada para cortes delicados e precisos."
+                ]
+            },
+            {
+                question: "No tempo cirúrgico de hemostasia, o objetivo é o pinçamento de vasos. Um cirurgião se depara com um vaso de médio calibre sangrante. Qual pinça hemostática, caracterizada por ter serrilha apenas na metade distal de seu ramo, seria a escolha padrão para esta situação?",
+                options: [
+                    "Halsted-Mosquito.",
+                    "Kelly.",
+                    "Satinsky.",
+                    "Kocher."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. A pinça Halsted-Mosquito é pequena e delicada, usada para vasos finos e sangramentos capilares.",
+                    "Correto. A pinça de Kelly é descrita como ideal para vasos médios e sua principal característica é a serrilha que se estende apenas até a metade de seu ramo.",
+                    "Incorreto. O clamp Satinsky é um clamp vascular atraumático, usado para oclusão parcial de grandes vasos, não para pinçamento hemostático de vasos médios.",
+                    "Incorreto. A pinça de Kocher é uma pinça de preensão traumática (com dente na ponta) e não uma pinça hemostática primária."
+                ]
+            },
+            {
+                question: "A preensão de tecidos deve ser realizada com o mínimo de trauma possível. Em uma cirurgia intestinal, é necessário segurar uma alça sem causar esmagamento. Qual das seguintes pinças é classificada como atraumática e projetada para essa finalidade?",
+                options: [
+                    "Allis, que possui anéis dentados para uma pega firme.",
+                    "Backhaus, que possui pontas perfurantes para fixar campos.",
+                    "Babcock, que é fenestrada e não possui dentes.",
+                    "Adson com dente, utilizada para eversão da pele."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. A pinça de Allis é traumática e usada para tecidos que serão ressecados ou que são mais resistentes, como a fáscia. Causaria lesão a uma alça intestinal.",
+                    "Incorreto. A pinça de Backhaus é uma pinça de campo, usada para fixar os campos cirúrgicos na pele do paciente. É perfurante e muito traumática.",
+                    "Correto. O texto descreve a pinça de Babcock como atraumática, fenestrada e sem dentes, ideal para a manipulação de estruturas delicadas como alça intestinal, apêndice e trompas.",
+                    "Incorreto. A pinça de Adson com dente é uma pinça de dissecção, traumática, usada na pele, e não para preensão de órgãos."
+                ]
+            },
+            {
+                question: "Afastadores autoestáticos são cruciais para manter a exposição do campo operatório em grandes cirurgias. Qual dos seguintes afastadores é especificamente projetado para cirurgias torácicas, requerendo cuidado especial com as costelas e o plexo neurovascular?",
+                options: [
+                    "Farabeuf.",
+                    "Gosset.",
+                    "Balfour.",
+                    "Finochietto."
+                ],
+                answer: 3,
+                explanations: [
+                    "Incorreto. O afastador de Farabeuf é manual, usado para afastar planos superficiais e não é autoestático.",
+                    "Incorreto. O afastador de Gosset é autoestático, mas é projetado para cirurgias abdominais.",
+                    "Incorreto. O afastador de Balfour é similar ao Gosset, também autoestático e para uso em cirurgias abdominais, com uma valva extra para afastar o conteúdo pélvico.",
+                    "Correto. O afastador de Finochietto é o clássico afastador de costelas, projetado especificamente para toracotomias. É robusto e requer cuidado para não fraturar costelas ou lesar o plexo intercostal."
+                ]
+            },
+            {
+                question: "A síntese é o tempo final de união dos tecidos. A escolha do porta-agulha e das pinças auxiliares é fundamental. Qual é o princípio correto a ser seguido durante a sutura da pele e do tecido subcutâneo?",
+                options: [
+                    "Utilizar uma pinça com dente (Adson com dente) para manipular o tecido subcutâneo delicado.",
+                    "Utilizar uma pinça sem dente para everter as bordas da pele, garantindo melhor coaptação.",
+                    "O porta-agulha Mayo-Hegar é considerado um instrumento traumático para o tecido, pois segura a agulha com força.",
+                    "Utilizar uma pinça Adson com dente para a pele e uma Adson sem dente para o subcutâneo, a fim de reduzir marcas e trauma tecidual."
+                ],
+                answer: 3,
+                explanations: [
+                    "Incorreto. O tecido subcutâneo é delicado e deve ser manipulado com uma pinça atraumática (sem dente) para evitar maceração e necrose.",
+                    "Incorreto. A eversão das bordas da pele é mais eficazmente realizada com uma pinça com dente, que permite uma pega firme sem esmagar a derme.",
+                    "Incorreto. O porta-agulha é considerado atraumático para o tecido, pois sua função é manipular a agulha e o fio, não o tecido diretamente. O trauma é causado pela agulha e pela técnica de sutura.",
+                    "Correto. Este é o princípio fundamental da síntese delicada: usar o instrumento apropriado para cada plano. A pinça com dente oferece uma pega precisa na pele (tecido mais resistente) e a sem dente protege o subcutâneo (tecido mais frágil)."
+                ]
+            },
+             // Bloco 5
+            {
+                question: "A cicatrização de feridas é um processo complexo dividido em fases. A fase caracterizada pela intensa atividade de macrófagos e fibroblastos, crescimento capilar, deposição de colágeno e cobertura epitelial da periferia para o centro, ocorrendo aproximadamente entre o 5º e o 20º dia, é a fase:",
+                options: [
+                    "Inflamatória.",
+                    "Migratória ou proliferativa.",
+                    "Tardia ou de maturação.",
+                    "Exsudativa."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. A fase inflamatória é a primeira (1 a 4 dias) e é caracterizada pela hemostasia (plaquetas, fibrina) e pela chegada de leucócitos para limpeza da área.",
+                    "Correto. A descrição corresponde perfeitamente à fase migratória ou proliferativa, onde ocorre a formação do tecido de granulação, angiogênese e reepitelização.",
+                    "Incorreto. A fase de maturação é a última (21 dias a 2 anos), na qual o colágeno é remodelado e a cicatriz ganha força tênsil.",
+                    "Incorreto. 'Exsudativa' é uma característica da fase inflamatória, mas não o nome da fase em si."
+                ]
+            },
+            {
+                question: "Um paciente diabético e tabagista crônico será submetido a uma cirurgia. A equipe cirúrgica está ciente de que múltiplos fatores podem interferir na cicatrização. Qual dos seguintes fatores é considerado um fator LOCAL que afeta negativamente a cicatrização?",
+                options: [
+                    "Diabetes mellitus.",
+                    "Tabagismo.",
+                    "Uso de corticosteroides.",
+                    "Presença de hematoma e infecção na ferida."
+                ],
+                answer: 3,
+                explanations: [
+                    "Incorreto. O Diabetes mellitus é uma condição sistêmica que afeta a microcirculação e a função leucocitária em todo o corpo.",
+                    "Incorreto. O tabagismo causa vasoconstrição periférica e diminui a oxigenação tecidual, sendo um fator sistêmico.",
+                    "Incorreto. Os corticosteroides têm efeito anti-inflamatório e imunossupressor sistêmico, afetando a cicatrização em qualquer parte do corpo.",
+                    "Correto. O texto classifica a presença de secreção, hematomas, edemas e infecção como fatores locais, pois estão diretamente relacionados ao ambiente da ferida."
+                ]
+            },
+            {
+                question: "Um cirurgião precisa suturar a parede abdominal, um tecido que exige um fio com lenta absorção e que mantenha a força tênsil por um longo período (até 6 meses). Qual dos seguintes fios absorvíveis sintéticos e monofilamentares é a escolha mais indicada?",
+                options: [
+                    "Catgut cromado.",
+                    "Ácido poliglicólico (Vicryl®).",
+                    "Polidioxanona (PDS®).",
+                    "Nylon (poliamida)."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. O catgut cromado é um fio biológico, multifilamentar, e perde sua força tênsil em 14-21 dias, sendo inadequado para a parede abdominal.",
+                    "Incorreto. O Vicryl® (multifilamentar) é absorvido em 60-90 dias, o que pode ser um período curto demais para o fechamento da aponeurose da parede abdominal, que cicatriza lentamente.",
+                    "Correto. A polidioxanona (PDS®) é descrita como monofilamentar, sintética, de lenta absorção e que mantém a força tênsil por até 6 meses, sendo a escolha ideal para o fechamento da parede abdominal.",
+                    "Incorreto. O Nylon é um fio inabsorvível. Embora forte, não é a escolha padrão para o fechamento da parede abdominal, onde se prefere um fio absorvível de longa duração."
+                ]
+            },
+            {
+                question: "A 'memória' de um fio de sutura é a tendência dele em retornar ao seu formato original. Essa característica impacta a segurança do nó. Qual das seguintes afirmações sobre a memória dos fios está correta?",
+                options: [
+                    "Fios multifamentares como seda e algodão possuem alta memória.",
+                    "Fios monofilamentares como o nylon tendem a ter pouca memória, facilitando o manuseio.",
+                    "Quanto maior a memória de um fio, menor a segurança do nó, exigindo mais nós para fixação.",
+                    "A memória do fio não interfere na quantidade de nós necessários para a sutura."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. O material afirma o oposto: fios como algodão e seda têm pouca memória.",
+                    "Incorreto. O material afirma que fios monofilamentares como nylon, prolene e PDS têm muita memória, o que os torna menos maleáveis.",
+                    "Correto. Esta é a implicação clínica da memória. Fios com alta memória (mais 'duros' e 'lisos') tendem a desfazer os nós com mais facilidade, exigindo nós adicionais para garantir a segurança.",
+                    "Incorreto. A memória interfere diretamente. Um fio com alta memória exige mais laçadas no nó (seminós) para que ele se mantenha firme."
+                ]
+            },
+            {
+                question: "A sutura de Donati, também conhecida como em 'U' vertical, é utilizada para promover uma boa eversão das bordas da pele. Qual é o mnemônico que descreve a sequência correta de passagem da agulha nesta técnica?",
+                options: [
+                    "Perto, perto, longe, longe.",
+                    "Longe, longe, perto, perto.",
+                    "Longe, perto, perto, longe.",
+                    "Perto, longe, longe, perto."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. Essa sequência não produziria a eversão característica da sutura de Donati.",
+                    "Correto. O ponto de Donati consiste em uma passagem profunda e distante da borda (longe-longe) seguida por uma passagem superficial e próxima à borda (perto-perto), o que força a eversão da pele e uma excelente coaptação.",
+                    "Incorreto. Esta sequência não corresponde a uma técnica padrão de sutura e não alcançaria o objetivo da eversão.",
+                    "Incorreto. Esta sequência também não descreve a técnica de Donati e seria ineficaz para everter as bordas da ferida."
+                ]
+            }
+
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answerSelected = false;
+
+        const quizContainer = document.getElementById('quiz-container');
+        const questionArea = document.getElementById('question-area');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const scoreText = document.getElementById('score-text');
+        const nextBtn = document.getElementById('next-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultsScreen.classList.add('hidden');
+            questionArea.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answerSelected = false;
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            const questionNumber = currentQuestionIndex + 1;
+            
+            questionCounter.innerText = `Questão ${questionNumber} de ${quizData.length}`;
+            progressBar.style.width = `${(questionNumber / quizData.length) * 100}%`;
+            questionText.innerText = currentQuestion.question;
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = `<div class="flex items-start text-left">
+                                        <div class="font-bold mr-3">${String.fromCharCode(65 + index)}.</div>
+                                        <div>${option}</div>
+                                    </div>
+                                    <div id="explanation-${index}" class="explanation text-sm text-gray-300 mt-2 pl-8"></div>`;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'bg-gray-700', 'rounded-lg', 'hover:bg-gray-600', 'focus:outline-none', 'focus:ring-2', 'focus:ring-cyan-500');
+                button.dataset.index = index;
+                button.addEventListener('click', () => selectAnswer(button));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(selectedButton) {
+            if (answerSelected) return;
+            answerSelected = true;
+
+            const selectedIndex = parseInt(selectedButton.dataset.index);
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctIndex = currentQuestion.answer;
+
+            if (selectedIndex === correctIndex) {
+                score++;
+            }
+
+            Array.from(optionsContainer.children).forEach((button, index) => {
+                const explanationDiv = button.querySelector(`#explanation-${index}`);
+                explanationDiv.innerText = currentQuestion.explanations[index];
+                explanationDiv.classList.add('show');
+                button.disabled = true;
+                button.classList.remove('hover:bg-gray-600');
+
+                if (index === correctIndex) {
+                    button.classList.add('bg-green-700', 'border-2', 'border-green-500');
+                } else if (index === selectedIndex) {
+                    button.classList.add('bg-red-800', 'border-2', 'border-red-600');
+                } else {
+                    button.classList.add('bg-gray-700', 'opacity-60');
+                }
+            });
+
+            if (quizData.length > currentQuestionIndex + 1) {
+                nextBtn.classList.remove('hidden');
+            } else {
+                // Last question, show results automatically after a delay
+                setTimeout(showResults, 2000);
+            }
+        }
+
+        function showNextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function showResults() {
+            questionArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const percentage = Math.round((score / quizData.length) * 100);
+            scoreText.innerText = `${score} / ${quizData.length} (${percentage}%)`;
+             if (percentage > 80) {
+                scoreText.classList.add('text-green-400');
+                scoreText.classList.remove('text-yellow-400', 'text-red-400');
+            } else if (percentage >= 50) {
+                scoreText.classList.add('text-yellow-400');
+                scoreText.classList.remove('text-green-400', 'text-red-400');
+            } else {
+                scoreText.classList.add('text-red-400');
+                scoreText.classList.remove('text-green-400', 'text-yellow-400');
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+        
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < quizData.length) {
+                showNextQuestion();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', startQuiz);
+    </script>
+</body>
+</html>
